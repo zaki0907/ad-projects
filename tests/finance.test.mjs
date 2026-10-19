@@ -23,3 +23,21 @@ test('license income and source filters follow the same all-time rules',()=>{
  assert.equal(finance(s,'','','cashflow','production','all').total,19000);
  assert.equal(finance(s,'','','cashflow','all','all').total,21000);
 });
+test('unpaid active quotes are forecast, only invoicing and completed payments are receivables',()=>{
+ const s=structuredClone(state);
+ s.projects.push({id:'active',status:'ongoing',payments:[payment(102000,false)]},{id:'proposal',status:'pending',payments:[payment(5000,false)]});
+ let f=finance(s,'','','cashflow','all','all');
+ assert.equal(f.pending,9000);assert.equal(f.forecast,107000);assert.equal(f.received,10000);
+ assert.equal(f.total,f.received+f.pending+f.forecast);
+ s.projects.find(p=>p.id==='active').status='invoicing';
+ f=finance(s,'','','cashflow','all','all');assert.equal(f.pending,111000);assert.equal(f.forecast,5000);
+ s.projects.find(p=>p.id==='active').payments[0].received=true;
+ f=finance(s,'','','cashflow','all','all');assert.equal(f.pending,9000);assert.equal(f.received,112000);
+});
+test('forecast classification respects date/source/status filters and license debt remains independent',()=>{
+ const s=structuredClone(state);s.projects.push({id:'active',status:'ongoing',payments:[payment(100,false,'2026-07-10')]});
+ s.licenses=[{id:'l',projectId:'active'}];s.licensePayments=[{...payment(500,false,'2026-07-10'),contractId:'l'}];
+ const f=finance(s,'2026-07-01','2026-07-31','cashflow','all','range','ongoing');
+ assert.equal(f.pending,500);assert.equal(f.forecast,100);assert.equal(f.total,600);
+ assert.equal(finance(s,'','','cashflow','production','all','ongoing').pending,0);
+});

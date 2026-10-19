@@ -12,6 +12,7 @@ export function makeProject(s){return {id:uid(),name:'',client:'',contact:'',not
 export function capacity(s,person,date){const override=s.overrides.find(o=>o.person===person&&o.date===date);return override?Number(override.hours):Number(s.people.find(p=>p.id===person)?.week[new Date(date+'T12:00:00Z').getUTCDay()]||0)}
 export function dayLoad(state,person,date){const items=[];for(const p of state.projects){if(p.status==='completed')continue;for(const t of p.tasks){if(t.status==='done'||t.owner!==person)continue;for(const a of t.allocations||[])if(a.date===date&&Number(a.hours)>0)items.push({project:p,task:t,hours:Number(a.hours)})}}const hours=items.reduce((s,i)=>s+i.hours,0),cap=capacity(state.settings,person,date);return {date,hours,cap,percent:cap?hours/cap*100:hours?Infinity:0,items};}
 export function warnings(state,start=today()){const result=[];for(const person of state.settings.people){let run=[];const flush=()=>{if(run.length>=state.settings.consecutive)result.push({person:person.id,days:[...run]});run=[]};for(let i=0;i<state.settings.horizon;i++){const d=dayLoad(state,person.id,addDays(start,i));if(d.percent>state.settings.threshold)run.push(d);else flush()}flush()}return result;}
+export const paymentCategory=(project,payment,type='production')=>payment.received?'received':type==='license'||['invoicing','completed'].includes(project.status)?'pending':'forecast';
 export function finance(state,from,to,basis,source='all',period='range',projectStatus='all'){
  const rows=[];let missingDates=0;
  const add=(project,payment,type,contract)=>{
@@ -19,12 +20,12 @@ export function finance(state,from,to,basis,source='all',period='range',projectS
   if(period!=='all'&&basis==='actual'&&!payment.received)return;
   const date=basis==='actual'?payment.actual:basis==='expected'?payment.expected:payment.received?payment.actual:payment.expected;
   if(!date)missingDates++;
-  if(period==='all'||date&&date>=from&&date<=to)rows.push({project,payment,date,type,contract});
+  if(period==='all'||date&&date>=from&&date<=to)rows.push({project,payment,date,type,contract,category:paymentCategory(project,payment,type)});
  };
  if(source!=='license')for(const p of state.projects)for(const payment of p.payments||[])add(p,payment,'production');
  if(source!=='production')for(const payment of state.licensePayments||[]){const contract=(state.licenses||[]).find(c=>c.id===payment.contractId),p=state.projects.find(p=>p.id===contract?.projectId);if(p)add(p,payment,'license',contract)}
  rows.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
- return {rows,missingDates,total:rows.reduce((s,r)=>s+Number(r.payment.amount),0),received:rows.filter(r=>r.payment.received).reduce((s,r)=>s+Number(r.payment.amount),0),pending:rows.filter(r=>!r.payment.received).reduce((s,r)=>s+Number(r.payment.amount),0)};
+ return {rows,missingDates,total:rows.reduce((s,r)=>s+Number(r.payment.amount),0),received:rows.filter(r=>r.payment.received).reduce((s,r)=>s+Number(r.payment.amount),0),pending:rows.filter(r=>r.category==='pending').reduce((s,r)=>s+Number(r.payment.amount),0),forecast:rows.filter(r=>r.category==='forecast').reduce((s,r)=>s+Number(r.payment.amount),0)};
 }
 
 export function reminders(state){return state.projects.filter(p=>p.status!=='completed').flatMap(p=>p.tasks.filter(t=>t.owner==='a'&&t.status!=='done'&&t.due).map(t=>({id:t.id,title:p.name+'｜'+t.name,due:t.due,notes:'AD Studio 任務 ID: '+t.id,completed:false})));}
