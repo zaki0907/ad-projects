@@ -25,3 +25,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue"
 /* Readable type scale: body 16px, secondary text 14px minimum. */
 body{font-size:16px;line-height:1.65}button,input,select,textarea{line-height:1.5}input,select,textarea{font-size:16px}button{min-height:42px}h1,h2,h3{line-height:1.35}.metric{min-width:0}.metric strong{overflow-wrap:anywhere}.badge{white-space:normal}.toolbar{flex-wrap:wrap}.toolbar input,.toolbar select{max-width:100%}.gantt-date-cell small{text-align:center;overflow-wrap:anywhere}.gantt-legend{flex-wrap:wrap}.day{min-width:0}.week input{min-width:0;width:100%}.field{min-width:0}.license-contract{min-width:0}.license-contract strong{overflow-wrap:anywhere}
 @media(max-width:700px){header{gap:8px}header>div{gap:8px}.brand small{font-size:14px}nav a{min-height:44px}.gantt-project{padding:12px 6px}.gantt-date-cell{padding:12px 2px}.gantt-event{padding:8px 3px}.gantt-legend{line-height:1.7}.load-status{flex-wrap:wrap}.load-status .link{margin-left:auto}.week{gap:4px}.week input{padding:8px 2px}.metric{padding:18px 14px}.metric strong{font-size:26px}.license-contract{grid-template-columns:minmax(0,1fr)}.license-contract>.badge{justify-self:start}}
+
+small{font-size:14px}@media(max-width:700px){.metric strong{white-space:normal;overflow-wrap:anywhere;font-size:28px}}
+
