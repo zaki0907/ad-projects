@@ -16,6 +16,7 @@ export const paymentCategory=(project,payment,type='production')=>payment.receiv
 export function finance(state,from,to,basis,source='all',period='range',projectStatus='all'){
  const rows=[];let missingDates=0;
  const add=(project,payment,type,contract)=>{
+  if(paymentCategory(project,payment,type)==='forecast')return;
   if(projectStatus!=='all'&&project.status!==projectStatus)return;
   if(period!=='all'&&basis==='actual'&&!payment.received)return;
   const date=basis==='actual'?payment.actual:basis==='expected'?payment.expected:payment.received?payment.actual:payment.expected;
