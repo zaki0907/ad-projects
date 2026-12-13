@@ -1,6 +1,14 @@
 {
+  "functions": {
+    "api/state.js": {"maxDuration": 60},
+    "api/calendar.js": {"maxDuration": 60},
+    "api/calendar/callback.js": {"maxDuration": 60}
+  },
+  "crons": [{"path":"/api/calendar-retry", "schedule":"15 21 * * *"}],
   "rewrites": [
+    {"source":"/api/calendar-retry", "destination":"/api/calendar?job=retry"},
     {"source":"/", "destination":"/studio/index.html"},
+    {"source":"/calendar-ui.mjs", "destination":"/studio/calendar-ui.mjs"},
     {"source":"/app.mjs", "destination":"/studio/app.mjs"},
     {"source":"/model.mjs", "destination":"/studio/model.mjs"},
     {"source":"/style.css", "destination":"/studio/style.css"}

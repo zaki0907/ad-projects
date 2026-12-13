@@ -28,3 +28,7 @@ body{font-size:16px;line-height:1.65}button,input,select,textarea{line-height:1.
 
 small{font-size:14px}@media(max-width:700px){.metric strong{white-space:normal;overflow-wrap:anywhere;font-size:28px}}
 
+.calendar-person{display:grid;grid-template-columns:minmax(3em,auto) minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid #e5e5ea}
+.calendar-person [data-calendar-status]{overflow-wrap:anywhere;font-size:14px}
+.calendar-person .button-row{margin:0;flex-wrap:wrap}
+@media(max-width:700px){.calendar-person{grid-template-columns:auto minmax(0,1fr)}.calendar-person .button-row{grid-column:1/-1}}

@@ -1,6 +1,7 @@
 import {neon} from '@neondatabase/serverless';
 import {randomUUID} from 'node:crypto';
 import {protect} from '../lib/studio-auth.mjs';
+import {syncCalendars} from '../lib/calendar-store.mjs';
 import {validate} from '../studio/model.mjs';
 export default async function handler(req,res){
   if(!protect(req,res))return;
@@ -28,6 +29,8 @@ export default async function handler(req,res){
       const rows=await sql`WITH old AS MATERIALIZED (SELECT data,revision FROM studio_state WHERE id=1 AND revision=${body.revision} FOR UPDATE), changed AS (UPDATE studio_state SET data=${raw}::jsonb,revision=${revision},updated_at=NOW() WHERE id=1 AND revision=(SELECT revision FROM old) RETURNING revision), backed AS (INSERT INTO studio_backups(revision,data) SELECT old.revision,old.data FROM old WHERE EXISTS(SELECT 1 FROM changed) ON CONFLICT DO NOTHING) SELECT revision FROM changed`;
       if(!rows.length)return res.status(409).json({error:'另一個裝置已更新資料。請先下載目前備份並保留輸入，重新載入後再編輯。'});
     }
-    return res.status(200).json({revision});
+    // State is committed before contacting Google. A failed or interrupted sync is retried from the saved revision.
+    const calendar = await syncCalendars(sql).catch(()=>({pending:true}));
+    return res.status(200).json({revision,calendar});
   }catch(e){console.error('Studio storage failed:',e.code||e.name);return res.status(500).json({error:'雲端儲存暫時無法使用，請保留輸入並稍後再試'});}
 }
