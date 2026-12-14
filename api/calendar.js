@@ -23,6 +23,7 @@ export default async function handler(req,res) {
       if(!row?.calendar_id || !row.refresh_secret) return res.status(409).json({error:'尚未連結'});
       const [workspace]=await sql`SELECT data FROM studio_state WHERE id=1`;
       const wanted=desiredEvents(workspace.data,'me'), matched=new Set();
+      let sample=null;
       let recognized=0,duplicates=0,wrongDates=0,page='';
       const api=larkApi(JSON.parse(unseal(row.refresh_secret,'lark-me')).access);
       do {
@@ -36,13 +37,17 @@ export default async function handler(req,res) {
           recognized++;
           const target=wanted.get(key);
           if(!target)continue;
+          if(!sample) {
+            const detail=(await api('/'+encodeURIComponent(row.calendar_id)+'/events/'+encodeURIComponent(event.event_id))).event;
+            sample={listed:[event.start_time,event.end_time,event.summary===target.summary],detail:[detail.start_time,detail.end_time,detail.summary===target.summary],wanted:[target.start,target.end]};
+          }
           if(matched.has(key))duplicates++;
           matched.add(key);
           if(event.start_time?.date!==target.start.date || event.end_time?.date!==target.end.date || event.summary!==target.summary)wrongDates++;
         }
         page=result.has_more?result.page_token:'';
       } while(page);
-      return res.json({expected:wanted.size,recognized,matched:matched.size,duplicates,wrongDates});
+      return res.json({sample,expected:wanted.size,recognized,matched:matched.size,duplicates,wrongDates});
     }
     if(action==='sync' || action==='retry') return res.json(await syncCalendars(sql,action==='sync'));
     if(!['me','a'].includes(owner)) return res.status(400).json({error:'請選擇負責人'});
