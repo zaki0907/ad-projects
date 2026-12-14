@@ -1,3 +1,4 @@
+import {larkConsent,larkReady} from '../lib/calendar-lark.mjs';
 import {neon} from '@neondatabase/serverless';
 import {protect} from '../lib/studio-auth.mjs';
 import {calendarEnabled, startConsent} from '../lib/calendar-google.mjs';
@@ -9,7 +10,7 @@ export default async function handler(req,res) {
     req.headers.authorization==='Bearer '+process.env.CRON_SECRET;
   if(!cron && !protect(req,res)) return;
   if(!['GET','POST'].includes(req.method)) return res.status(405).end();
-  if(!calendarEnabled()) return res.status(req.method==='GET'?200:503).json({configured:false,people:[],error:'正式站尚未設定 Google 用戶端'});
+  if(!calendarEnabled() && !larkReady()) return res.status(req.method==='GET'?200:503).json({configured:false,people:[],error:'正式站尚未設定 Google 用戶端'});
   try {
     const sql=neon(process.env.DATABASE_URL);
     if(cron) { await syncCalendars(sql); return res.status(200).end(); }
@@ -18,6 +19,12 @@ export default async function handler(req,res) {
     const {action,owner}=req.body||{};
     if(action==='sync' || action==='retry') return res.json(await syncCalendars(sql,action==='sync'));
     if(!['me','a'].includes(owner)) return res.status(400).json({error:'請選擇負責人'});
+    if(action==='connect' && owner==='me') {
+      if(!larkReady()) return res.status(503).json({error:'請先設定 Lark 憑證'});
+      const {url,cookie}=larkConsent();
+      res.setHeader('Set-Cookie','__Host-lark-consent='+cookie+'; Path=/; Max-Age=600; HttpOnly; Secure; SameSite=Lax');
+      return res.json({url});
+    }
     if(action==='connect') {
       const [bound]=await sql`SELECT email FROM studio_google_calendars WHERE owner=${owner}`;
       const email=owner==='a'?process.env.GOOGLE_CALENDAR_LE_EMAIL:bound?.email;

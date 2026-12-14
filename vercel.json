@@ -2,6 +2,7 @@
   "functions": {
     "api/state.js": {"maxDuration": 60},
     "api/calendar.js": {"maxDuration": 60},
+    "api/calendar/lark.js": {"maxDuration": 60},
     "api/calendar/callback.js": {"maxDuration": 60}
   },
   "crons": [{"path":"/api/calendar-retry", "schedule":"15 21 * * *"}],
