@@ -139,3 +139,7 @@ tbody tr{border-bottom:1px dashed var(--line)}
 .task-editor button{font-size:14px;padding:6px 14px;min-height:0;margin:0 6px 6px 0}
 .task-editor h3.section-gap{margin-top:18px}
 .login-panel .panel-body{padding-top:26px}
+/* toasts: shown inside an open dialog so they sit above it, clear of its footer and the phone tab bar */
+#toast{z-index:40;border-radius:14px;background:#4a4453;box-shadow:0 10px 30px rgba(74,68,83,.3);text-align:center}
+dialog #toast{bottom:96px}
+@media(max-width:700px){#toast{bottom:calc(92px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px)}}
