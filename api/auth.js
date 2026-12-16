@@ -78,6 +78,16 @@ export default async function handler(req, res) {
       return res.json({ok: true});
     }
 
+    if (action === 'email') {
+      if (!await verifyPassword(String(body.current || ''), me.password_hash)) return res.status(400).json({error: '目前密碼不正確'});
+      const email = normEmail(body.email);
+      validateUserInput({email, name: me.name, role: me.role, person: me.person});
+      const rows = await sql`UPDATE studio_users SET email=${email} WHERE id=${me.id}
+        AND NOT EXISTS (SELECT 1 FROM studio_users WHERE email=${email} AND id<>${me.id}) RETURNING *`;
+      if (!rows.length) return res.status(409).json({error: '這個 Email 已經被其他帳號使用'});
+      return res.json({user: publicUser(rows[0])});
+    }
+
     // Everything below manages other accounts.
     if (me.role !== 'admin') return res.status(403).json({error: '只有管理者可以管理帳戶'});
     if (action === 'list') {
