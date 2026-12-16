@@ -30,7 +30,7 @@ export function finance(state,from,to,basis,source='all',period='range',projectS
 }
 
 export function reminders(state){return state.projects.filter(p=>p.status!=='completed').flatMap(p=>p.tasks.filter(t=>t.owner==='a'&&t.status!=='done'&&t.due).map(t=>({id:t.id,title:p.name+'｜'+t.name,due:t.due,notes:'AD Studio 任務 ID: '+t.id,completed:false})));}
-export function validate(s){if(s.version!==2||!Array.isArray(s.projects)||!s.settings||!Array.isArray(s.settings.people)||s.settings.people.length!==2||!Array.isArray(s.settings.templates)||!Array.isArray(s.settings.overrides)||!Array.isArray(s.audit)||!s.sync)throw Error('不是有效的 Studio 備份');const num=(x)=>typeof x==='number'&&Number.isFinite(x)&&x>=0;const date=x=>x===''||(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x);if(!num(s.settings.threshold)||s.settings.threshold>100||!Number.isInteger(s.settings.consecutive)||s.settings.consecutive<1||s.settings.consecutive>30||!Number.isInteger(s.settings.horizon)||s.settings.horizon<s.settings.consecutive||s.settings.horizon>365)throw Error('預警設定範圍不正確');if(new Set(s.projects.map(p=>p.id)).size!==s.projects.length)throw Error('專案 ID 重複');for(const p of s.settings.people)if(!['me','a'].includes(p.id)||!p.name?.trim()||!num(p.split)||p.week.length!==7||p.week.some(x=>!num(x)||x>24))throw Error('每日工時需介於 0–24');if(new Set(s.settings.people.map(p=>p.id)).size!==2)throw Error('人員 ID 重複');for(const o of s.settings.overrides)if(!['me','a'].includes(o.person)||!o.date||!date(o.date)||!num(o.hours)||o.hours>24)throw Error('單日工時設定無效');for(const t of s.settings.templates)if(!t.name?.trim()||!['me','a'].includes(t.owner)||!num(t.hours))throw Error('流程設定無效');for(const p of s.projects){if(typeof p.name!=='string'||!p.name.trim()||!num(p.fee)||!num(p.cost)||!Array.isArray(p.tasks)||!Array.isArray(p.payments)||!p.split)throw Error('案件欄位不完整');for(const x of Object.values(p.split))if(x!==null&&!num(x))throw Error('分配金額無效');for(const t of p.tasks){if(!t.name?.trim()||!['me','a'].includes(t.owner)||!['todo','doing','waiting','done'].includes(t.status)||!date(t.due)||t.hours!==null&&!num(t.hours)||!Array.isArray(t.allocations))throw Error('任務資料無效');for(const a of t.allocations)if(!a.date||!date(a.date)||!num(a.hours)||a.hours>24)throw Error('工作安排無效');if(t.hours!==null&&t.allocations.reduce((n,a)=>n+a.hours,0)>t.hours+0.001)throw Error(t.name+' 的安排工時超過預估，請調整預估或安排');}for(const r of p.payments)if(!num(r.amount)||!date(r.expected)||!date(r.actual))throw Error('收款資料無效');}validateLicenses(s);return true;}
+export function validate(s){if(s.version!==2||!Array.isArray(s.projects)||!s.settings||!Array.isArray(s.settings.people)||s.settings.people.length!==2||!Array.isArray(s.settings.templates)||!Array.isArray(s.settings.overrides)||!Array.isArray(s.audit)||!s.sync)throw Error('不是有效的 Studio 備份');const num=(x)=>typeof x==='number'&&Number.isFinite(x)&&x>=0;const date=x=>x===''||(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x);if(!num(s.settings.threshold)||s.settings.threshold>100||!Number.isInteger(s.settings.consecutive)||s.settings.consecutive<1||s.settings.consecutive>30||!Number.isInteger(s.settings.horizon)||s.settings.horizon<s.settings.consecutive||s.settings.horizon>365)throw Error('預警設定範圍不正確');if(new Set(s.projects.map(p=>p.id)).size!==s.projects.length)throw Error('專案 ID 重複');for(const p of s.settings.people)if(!['me','a'].includes(p.id)||!p.name?.trim()||!num(p.split)||p.week.length!==7||p.week.some(x=>!num(x)||x>24))throw Error('每日工時需介於 0–24');if(new Set(s.settings.people.map(p=>p.id)).size!==2)throw Error('人員 ID 重複');for(const o of s.settings.overrides)if(!['me','a'].includes(o.person)||!o.date||!date(o.date)||!num(o.hours)||o.hours>24)throw Error('單日工時設定無效');for(const t of s.settings.templates)if(!t.name?.trim()||!['me','a'].includes(t.owner)||!num(t.hours))throw Error('流程設定無效');for(const p of s.projects){if(typeof p.name!=='string'||!p.name.trim()||!num(p.fee)||!num(p.cost)||!Array.isArray(p.tasks)||!Array.isArray(p.payments)||!p.split)throw Error('案件欄位不完整');for(const x of Object.values(p.split))if(x!==null&&!num(x))throw Error('分配金額無效');for(const t of p.tasks){if(!t.name?.trim()||!['me','a'].includes(t.owner)||!['todo','doing','waiting','done'].includes(t.status)||!date(t.due)||t.hours!==null&&!num(t.hours)||!Array.isArray(t.allocations))throw Error('任務資料無效');for(const a of t.allocations)if(!a.date||!date(a.date)||!num(a.hours)||a.hours>24)throw Error('工作安排無效');if(t.hours!==null&&t.allocations.reduce((n,a)=>n+a.hours,0)>t.hours+0.001)throw Error(t.name+' 的安排工時超過預估，請調整預估或安排');}for(const r of p.payments)if(!num(r.amount)||!date(r.expected)||!date(r.actual))throw Error('收款資料無效');}validateLicenses(s);validateVendors(s);return true;}
 
 // Licensing is separate from production fees. Every monthly record belongs to me.
 export const monthShift=(month,n)=>{const d=new Date(month+'-01T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7)};
@@ -49,4 +49,95 @@ export function validateLicenses(s){
  for(const c of contracts){if(!c.id||!s.projects.some(p=>p.id===c.projectId)||!c.title?.trim()||!c.start||!date(c.start)||!date(c.end)||c.end&&c.end<c.start||!['active','ended'].includes(c.status)||c.status==='ended'&&!c.end||!Number.isInteger(c.paymentOffset)||c.paymentOffset<0||c.paymentOffset>12||c.payDay!==null&&(!Number.isInteger(c.payDay)||c.payDay<1||c.payDay>31)||!Array.isArray(c.rates)||!c.rates.length)throw Error('授權合約欄位不完整或日期無效');for(const r of c.rates)if(!month(r.from)||!amount(r.amount))throw Error('授權費率無效');if(new Set(c.rates.map(r=>r.from)).size!==c.rates.length)throw Error('調價月份重複');}
  if(new Set(records.map(r=>r.id)).size!==records.length||new Set(records.map(r=>r.contractId+':'+r.month)).size!==records.length)throw Error('每份授權每月只能有一筆款項');
  for(const r of records){const c=contracts.find(c=>c.id===r.contractId);if(!c||!month(r.month)||!amount(r.amount)||!date(r.expected)||!date(r.actual)||!date(r.signedDate)||typeof r.received!=='boolean'||r.received&&!r.actual||!r.received&&r.actual||r.actual&&r.signedDate&&r.actual<r.signedDate||r.owner!=='me')throw Error('授權收款日期、金額或歸屬無效');}return true;
+}
+
+// Closing a project marks its unpaid, never hand-edited payments as received on the closing date.
+// Hand-edited payments (manual) are left alone. Reopening only reverts the automatic receipts.
+export function applyStatusChange(project,next,date=today()){
+ const prev=project.status,changed=[];
+ if(prev===next)return changed;
+ project.status=next;
+ if(next==='completed'){
+  project.completedAt=date;
+  for(const pay of project.payments||[])if(!pay.received&&!pay.manual){pay.received=true;pay.actual=date;pay.auto=true;changed.push(pay)}
+ }else if(prev==='completed'){
+  delete project.completedAt;
+  for(const pay of project.payments||[])if(pay.auto&&!pay.manual){pay.received=false;pay.actual='';pay.auto=false;changed.push(pay)}
+ }
+ return changed;
+}
+// Migrated projects without any split default to an even split of fee minus external cost.
+export function defaultLegacySplits(state){
+ let n=0;
+ for(const p of state.projects)if(p.migrationReview&&p.split?.me===null&&p.split?.a===null){const half=Math.max(0,(Number(p.fee)||0)-(Number(p.cost)||0))/2;p.split={me:half,a:half};p.splitDefaulted=true;n++}
+ return n;
+}
+// Per-person income. A production payment is shared in proportion to the project's split
+// (share = amount × split ÷ fee); whatever remains belongs to the studio (cost and retained).
+// License income belongs entirely to "me".
+export function paymentShares(project,payment,type='production'){
+ const amount=Number(payment.amount)||0;
+ if(type==='license')return {me:amount,a:0,studio:0};
+ const fee=Number(project.fee)||0,part=x=>x===null||x===undefined||!fee?null:Math.round(amount*x/fee);
+ const me=part(project.split?.me),a=part(project.split?.a);
+ if(me===null&&a===null)return null;
+ return {me,a,studio:me===null||a===null?null:amount-me-a};
+}
+// `people` limits the analysis to the people the viewer may see; other shares are skipped.
+export function personIncome(rows,people=['me','a']){
+ const blank=()=>({received:0,pending:0,auto:0,byMonth:{},byClient:{}}),out={me:blank(),a:blank(),studio:blank(),unknown:0};
+ const keys=people.length===2?['me','a','studio']:people;
+ for(const r of rows){
+  const sh=paymentShares(r.project,r.payment,r.type);
+  if(!sh||people.some(k=>sh[k]===null)){out.unknown++;if(!sh)continue}
+  for(const k of keys){
+   const v=sh[k],o=out[k];if(!v)continue;
+   if(r.payment.received){o.received+=v;if(r.payment.auto&&!r.payment.manual)o.auto+=v;const m=(r.payment.actual||'').slice(0,7);if(m)o.byMonth[m]=(o.byMonth[m]||0)+v;const c=r.project.vendorName||r.project.client||'未填客戶';o.byClient[c]=(o.byClient[c]||0)+v}
+   else o.pending+=v;
+  }
+ }
+ return out;
+}
+
+// Vendors (發案廠商). Built once from the existing project client text; the original text is kept.
+export const vendorKey=n=>String(n||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ').replace(/(股份有限公司|有限公司|公司)$/,'').trim();
+export function planVendorImport(state){
+ const vendors=clone(state.vendors||[]),links={};let created=0;
+ const nextId=()=>'v'+(Math.max(0,...vendors.map(v=>Number(String(v.id).slice(1))||0))+1);
+ for(const p of state.projects){
+  if(p.vendorId&&vendors.some(v=>v.id===p.vendorId))continue;
+  const raw=String(p.client||'').trim(),key=vendorKey(raw);if(!key)continue;
+  let v=vendors.find(v=>vendorKey(v.name)===key||v.aliases.some(a=>vendorKey(a)===key));
+  if(!v){v={id:nextId(),name:raw,aliases:[],contact:p.contact||'',notes:''};vendors.push(v);created++}
+  if(raw!==v.name&&!v.aliases.includes(raw))v.aliases.push(raw);
+  links[p.id]=v.id;
+ }
+ return {vendors,links,created,unlinked:state.projects.filter(p=>!p.vendorId&&!vendorKey(p.client)).length};
+}
+export function applyVendorImport(state,plan=planVendorImport(state)){state.vendors=plan.vendors;for(const p of state.projects)if(plan.links[p.id]!==undefined)p.vendorId=plan.links[p.id];return state}
+export function linkVendor(state,project){
+ if(!state.vendors)return;const raw=String(project.client||'').trim(),key=vendorKey(raw);
+ if(!key){delete project.vendorId;return}
+ const current=state.vendors.find(v=>v.id===project.vendorId);if(current&&(vendorKey(current.name)===key||current.aliases.some(a=>vendorKey(a)===key)))return;
+ const plan=planVendorImport({vendors:state.vendors,projects:[{...project,vendorId:undefined}]});state.vendors=plan.vendors;project.vendorId=plan.links[project.id];
+}
+export function mergeVendors(state,fromId,intoId){
+ const from=state.vendors.find(v=>v.id===fromId),into=state.vendors.find(v=>v.id===intoId);if(!from||!into||from===into)throw Error('找不到要合併的廠商');
+ for(const p of state.projects)if(p.vendorId===from.id)p.vendorId=into.id;
+ into.aliases=[...new Set([...into.aliases,from.name,...from.aliases])].filter(a=>a!==into.name);into.contact||=from.contact;into.notes||=from.notes;
+ state.vendors=state.vendors.filter(v=>v!==from);return state;
+}
+export function vendorSuggestions(state){const out=[],vs=state.vendors||[];for(let i=0;i<vs.length;i++)for(let j=i+1;j<vs.length;j++){const a=vendorKey(vs[i].name),b=vendorKey(vs[j].name);if(a.length>1&&b.length>1&&(a.includes(b)||b.includes(a)))out.push([vs[i],vs[j]])}return out}
+// Best available date for a project: created, closed, earliest task, then earliest payment date.
+export const projectDate=p=>p.created||p.completedAt||(p.tasks||[]).map(t=>t.due).filter(Boolean).sort()[0]||(p.payments||[]).flatMap(x=>[x.actual,x.expected]).filter(Boolean).sort()[0]||'';
+export function vendorStats(state,year='all'){
+ return (state.vendors||[]).map(v=>{const ps=state.projects.filter(p=>p.vendorId===v.id&&(year==='all'||projectDate(p).startsWith(year)));return {vendor:v,projects:ps,count:ps.length,amount:ps.reduce((n,p)=>n+(Number(p.fee)||0),0),last:ps.map(projectDate).filter(Boolean).sort().pop()||''}});
+}
+export function validateVendors(s){
+ if(s.vendors===undefined)return true;
+ if(!Array.isArray(s.vendors))throw Error('廠商資料格式錯誤');
+ if(new Set(s.vendors.map(v=>v.id)).size!==s.vendors.length)throw Error('廠商 ID 重複');
+ for(const v of s.vendors)if(!v.id||typeof v.name!=='string'||!v.name.trim()||!Array.isArray(v.aliases)||typeof (v.contact??'')!=='string'||typeof (v.notes??'')!=='string')throw Error('廠商資料不完整');
+ for(const p of s.projects)if(p.vendorId!==undefined&&!s.vendors.some(v=>v.id===p.vendorId))throw Error('專案連結到不存在的廠商');
+ return true;
 }
