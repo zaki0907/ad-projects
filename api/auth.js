@@ -42,6 +42,21 @@ export default async function handler(req, res) {
       await startSession(sql, res, id);
       return res.json({user: publicUser(rows[0])});
     }
+    if (action === 'recover') {
+      // Lets whoever holds the shared studio key reset an administrator's password when it is lost.
+      if (!keyMatches(body.key)) return res.status(401).json({error: '工作室存取碼不正確'});
+      checkPassword(body.password);
+      const rows = await sql`UPDATE studio_users SET password_hash=${await hashPassword(body.password)}, status='active', failed_logins=0, locked_until=NULL
+        WHERE email=${normEmail(body.email)} AND role='admin' RETURNING *`;
+      if (!rows.length) {
+        const admins = await sql`SELECT email FROM studio_users WHERE role='admin' ORDER BY created_at`;
+        return res.status(404).json({error: '找不到這個 Email 的管理者帳號。目前的管理者 Email：' + admins.map(a => a.email).join('、')});
+      }
+      await sql`DELETE FROM studio_sessions WHERE user_id=${rows[0].id}`;
+      await sql`DELETE FROM studio_invites WHERE user_id=${rows[0].id}`;
+      await startSession(sql, res, rows[0].id);
+      return res.json({user: publicUser(rows[0])});
+    }
     if (action === 'login') {
       const user = await login(sql, body.email, String(body.password || ''));
       await startSession(sql, res, user.id);
