@@ -18,6 +18,7 @@ export function signIn(main, setStatus) {
     const token = inviteToken();
     let mode = token ? 'accept' : 'login';
     if (!token) { try { if ((await authCall()).needsSetup) mode = 'setup'; } catch {} }
+    const draw = () => {
     const fields = {
       accept: `<h1>設定密碼</h1><p class="mini">設定好密碼後就會登入，之後用 Email 和這組密碼登入。</p>
         <label class="field">新密碼（至少 10 個字元）<input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
@@ -30,10 +31,15 @@ export function signIn(main, setStatus) {
       login: `<h1>登入工作室</h1>
         <label class="field">Email<input name="email" type="email" autocomplete="username" required></label>
         <label class="field">密碼<input name="password" type="password" autocomplete="current-password" required></label>
-        <p class="mini">忘記密碼請請管理者在「帳戶」頁產生重設連結。</p>`
+        <p class="mini">夥伴忘記密碼，請管理者在「帳戶」頁產生重設連結。管理者忘記密碼可以<button type="button" class="link" id="to-recover">用工作室存取碼重設</button>。</p>`,
+      recover: `<h1>重設管理者密碼</h1><p class="mini">輸入原本的工作室存取碼和你的管理者 Email，設定新密碼後會直接登入。</p>
+        <label class="field">原本的工作室存取碼<input name="key" type="password" autocomplete="off" required></label>
+        <label class="field">管理者 Email<input name="email" type="email" autocomplete="username" required></label>
+        <label class="field">新密碼（至少 10 個字元）<input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+        <p class="mini"><button type="button" class="link" id="to-login">回到登入</button></p>`
     }[mode];
     setStatus('尚未登入');
-    main.innerHTML = `<section class="panel login-panel"><div class="panel-body"><form id="auth-form">${fields}<button class="primary" type="submit">${mode === 'login' ? '登入' : mode === 'setup' ? '建立並登入' : '設定密碼並登入'}</button><p class="note amber" id="auth-error" hidden></p></form></div></section>`;
+    main.innerHTML = `<section class="panel login-panel"><div class="panel-body"><form id="auth-form">${fields}<button class="primary" type="submit">${{login: '登入', setup: '建立並登入', recover: '重設並登入', accept: '設定密碼並登入'}[mode]}</button><p class="note amber" id="auth-error" hidden></p></form></div></section>`;
     const form = main.querySelector('#auth-form');
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -45,6 +51,10 @@ export function signIn(main, setStatus) {
         resolve(d.user);
       } catch (x) { err.textContent = x.message; err.hidden = false; }
     });
+    form.querySelector('#to-recover')?.addEventListener('click', () => { mode = 'recover'; draw(); });
+    form.querySelector('#to-login')?.addEventListener('click', () => { mode = 'login'; draw(); });
+    };
+    draw();
   });
 }
 
