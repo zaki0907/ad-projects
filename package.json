@@ -2,7 +2,8 @@
   "name": "ad-projects",
   "version": "1.0.0",
   "dependencies": {
-    "@neondatabase/serverless": "^0.10.4"
+    "@neondatabase/serverless": "^0.10.4",
+    "@vercel/functions": "^4.0.1"
   },
   "type": "module"
 }

@@ -21,7 +21,7 @@ export function refreshCalendarPanel() {
 }
 async function calendarRequest(body) {
   const response=await fetch('/api/calendar',{method:body?'POST':'GET',headers:{
-    Authorization:'Bearer '+(sessionStorage.getItem('studio-access')||''),...(body?{'Content-Type':'application/json'}:{})},
+    ...(body?{'Content-Type':'application/json'}:{})},credentials:'same-origin',
     ...(body?{body:JSON.stringify(body)}:{})});
   const data=await response.json();
   if(!response.ok) throw Error(data.error||'無法讀取 Google 行事曆設定');

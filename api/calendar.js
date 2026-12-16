@@ -1,7 +1,7 @@
 import {desiredEvents,unseal} from '../lib/calendar-google.mjs';
 import {larkConsent,larkReady,larkApi,larkEventKey} from '../lib/calendar-lark.mjs';
 import {neon} from '@neondatabase/serverless';
-import {protect} from '../lib/studio-auth.mjs';
+import {requireUser} from '../lib/users.mjs';
 import {calendarEnabled, startConsent} from '../lib/calendar-google.mjs';
 import {calendarStatus, prepareCalendars, syncCalendars} from '../lib/calendar-store.mjs';
 
@@ -9,8 +9,8 @@ export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   const cron=req.method==='GET' && req.query.job==='retry' && process.env.CRON_SECRET &&
     req.headers.authorization==='Bearer '+process.env.CRON_SECRET;
-  if(!cron && !protect(req,res)) return;
   if(!['GET','POST'].includes(req.method)) return res.status(405).end();
+  if(!cron && !await requireUser(neon(process.env.DATABASE_URL),req,res)) return;
   if(!calendarEnabled() && !larkReady()) return res.status(req.method==='GET'?200:503).json({configured:false,people:[],error:'正式站尚未設定 Google 用戶端'});
   try {
     const sql=neon(process.env.DATABASE_URL);
