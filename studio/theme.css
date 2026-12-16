@@ -138,3 +138,4 @@ tbody tr{border-bottom:1px dashed var(--line)}
 }
 .task-editor button{font-size:14px;padding:6px 14px;min-height:0;margin:0 6px 6px 0}
 .task-editor h3.section-gap{margin-top:18px}
+.login-panel .panel-body{padding-top:26px}
