@@ -1,0 +1,82 @@
+/* Soft, rounded theme layered on top of style.css. Loaded last so it wins the cascade. */
+:root{
+  --bg:#fff8f1;--ink:#4a4453;--muted:#968c9f;--line:#f1e6e0;
+  --green:#4a4453;--mint:#fde8ec;--orange:#c2902f;--red:#c46b7f;
+  --sakura:#f4b6c2;--sakura-soft:#fde8ec;--matcha:#8cc7a1;--matcha-soft:#e6f4ea;
+  --sora:#9ccbe8;--sora-soft:#e6f2fa;--kinako:#f2c879;--kinako-soft:#fdf3dc;
+  --card-shadow:0 6px 18px rgba(201,138,160,.12);
+}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","PingFang TC","Noto Sans TC",system-ui,sans-serif;letter-spacing:.02em}
+h1{font-weight:700;letter-spacing:0;color:var(--ink)}
+/* sidebar */
+aside{background:#fffdfb;border-right:2px dashed var(--line)}
+.brandmark{color:#e58fa3}.brandmark span{color:#f4b6c2}
+nav a{border-radius:14px;color:var(--muted)}
+nav a.active{background:var(--sakura-soft);color:var(--ink);font-weight:700}
+nav a span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:10px;background:#f7f1ee}
+nav a.active span{background:var(--sakura);color:#fff}
+nav a em{background:var(--sakura-soft);color:#b46a82;border-radius:999px}
+.mode-dot{background:var(--kinako-soft);border-radius:12px;padding:8px 12px;color:#8a6a2a}
+/* header */
+header{background:rgba(255,248,241,.92);border-bottom:2px dashed var(--line);backdrop-filter:blur(8px)}
+.preview-banner{background:var(--kinako-soft);color:#8a6a2a}
+/* surfaces */
+.panel,.metric,.load-card,.load-status,.overview-project{background:#fff;border:1px solid #fbefe9;border-radius:20px;box-shadow:var(--card-shadow)}
+.panel-title{border-bottom:1px dashed var(--line)}
+.metric strong.accent,.accent{color:#d0728b}
+dialog{border-radius:24px;background:var(--bg);box-shadow:0 25px 80px rgba(74,68,83,.25)}
+dialog::backdrop{background:rgba(74,68,83,.3)}
+.note{background:var(--sora-soft);color:var(--ink);border-radius:14px}
+.note.amber{background:var(--kinako-soft);color:#7d5d1f}
+/* controls */
+button{border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
+button:hover{background:#fff4f6}
+.primary,button.primary{background:var(--ink);border-color:var(--ink);color:#fff;border-radius:999px}
+.primary:hover,button.primary:hover{background:#5d5668}
+button.link{border:0;background:none;color:#c0607a}
+input,select,textarea{border:2px solid var(--line);border-radius:14px;background:#fffdfb}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sakura)}
+:focus-visible{outline:3px solid var(--sora);outline-offset:2px}
+.badge{border-radius:999px;font-weight:700;font-size:13px;padding:3px 10px;white-space:nowrap}
+.badge.green{background:var(--matcha-soft);color:#4e9467}
+.badge.amber{background:var(--kinako-soft);color:#a87a20}
+.badge.red{background:var(--sakura-soft);color:#b05671}
+.badge.blue{background:var(--sora-soft);color:#4c86ad}
+.progress{background:#f6efeb;border-radius:999px}.progress i{background:var(--matcha);border-radius:999px}
+table th{color:var(--muted)}
+tbody tr{border-bottom:1px dashed var(--line)}
+/* new pages */
+.income-card{background:#fffdfb;border-radius:18px}
+.income-card.me{border-top-color:var(--sakura)}.income-card.a{border-top-color:var(--sora)}.income-card.studio{border-top-color:var(--kinako)}
+.income-chart i{background:var(--sakura)}.income-chart i.a{background:var(--sora)}
+.legend span:before{background:var(--sakura)}.legend .a:before{background:var(--sora)}
+.client-bar i{background:var(--matcha)}
+.vendor-row .rank{background:var(--sakura-soft);color:#b46a82}
+.vbar i{background:var(--sora)}
+.account-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.account-row>div{display:flex;flex-direction:column;min-width:0}.account-row small{color:var(--muted);font-size:13px}
+.link-copy{display:flex;gap:8px;margin:8px 0}.link-copy input{flex:1;min-width:0}
+.perm{width:100%;border-collapse:collapse;margin-bottom:12px}.perm td,.perm th{padding:8px;text-align:center}.perm td:first-child{text-align:left}
+.check{display:flex;gap:10px;align-items:center;margin:6px 0}
+.login-panel{max-width:440px;margin:40px auto}
+.login-panel form{display:grid;gap:14px}
+/* phones: bottom tab bar and floating add button */
+@media(max-width:700px){
+  aside{position:static;padding:14px 16px 0;border:0;background:transparent}
+  aside nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,253,251,.97);border-top:2px dashed var(--line);
+    scroll-snap-type:x proximity;scrollbar-width:none}
+  aside nav::-webkit-scrollbar{display:none}
+  aside nav a{flex:0 0 auto;min-width:68px;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:11px;margin:0;scroll-snap-align:start}
+  aside nav a span{width:26px;height:26px}
+  main{padding:20px 16px calc(100px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:20;backdrop-filter:none;background:var(--bg)}
+  #new-project{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:31;width:56px;height:56px;border-radius:20px;padding:0;font-size:0;box-shadow:0 8px 20px rgba(74,68,83,.3)}
+  #new-project:before{content:"＋";font-size:26px}
+  .income-cards{grid-template-columns:1fr}
+  .account-row{grid-template-columns:1fr 1fr}.account-row>div{grid-column:1/3}
+  dialog{width:100vw;max-width:100vw;max-height:92vh;margin:auto 0 0;border-radius:24px 24px 0 0}
+  button,select,input{min-height:44px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px}.toolbar>*{flex:1 1 140px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
