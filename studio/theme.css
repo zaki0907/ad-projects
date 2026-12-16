@@ -143,3 +143,12 @@ tbody tr{border-bottom:1px dashed var(--line)}
 #toast{z-index:40;border-radius:14px;background:#4a4453;box-shadow:0 10px 30px rgba(74,68,83,.3);text-align:center}
 dialog #toast{bottom:96px}
 @media(max-width:700px){#toast{bottom:calc(92px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px)}}
+/* dashboard cards that open their list */
+button.metric-link{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative;padding:21px 23px;border:1px solid #fbefe9;border-radius:20px;background:#fff;box-shadow:var(--card-shadow);transition:transform .15s,box-shadow .15s,border-color .15s}
+button.metric-link:hover{background:#fff;transform:translateY(-2px);box-shadow:0 10px 24px rgba(201,138,160,.2);border-color:var(--sakura)}
+button.metric-link.active{border-color:var(--sakura);background:#fffafb;box-shadow:0 0 0 3px var(--sakura-soft),var(--card-shadow)}
+button.metric-link label{cursor:pointer}
+.metric-go{position:absolute;top:18px;right:20px;font-size:22px;line-height:1;color:#d9b9c3;transition:transform .15s,color .15s}
+button.metric-link:hover .metric-go,button.metric-link.active .metric-go{color:#c0607a;transform:translateX(2px)}
+.filter-chip{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:2px 6px 2px 12px;border-radius:999px;background:var(--sakura-soft);color:#b05671;font-size:13px;font-weight:600;vertical-align:middle}
+.filter-chip button.link{min-height:0;padding:2px 6px;font-size:12px}
