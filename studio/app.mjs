@@ -9,6 +9,14 @@ let viewer={role:'admin',person:'me',name:'本機',seesAll:true};
 const isAdmin=()=>viewer.role==='admin';
 // Licence income belongs to "me"; when finance is limited, the other partner does not get the licensing page.
 const visiblePages=()=>pages.filter(p=>p[0]!=='licensing'||viewer.seesAll||viewer.person==='me');
+// Loading indicator: every request to this site shows the top bar and the header spinner, and the button that
+// started it shows a spinner until the request finishes.
+let inflight=0,lastPress=null;const realFetch=window.fetch.bind(window);
+document.addEventListener('click',e=>{const b=e.target.closest('button');lastPress=b?{b,t:Date.now()}:null},true);
+document.addEventListener('submit',e=>{if(e.submitter)lastPress={b:e.submitter,t:Date.now()}},true);
+window.fetch=async(input,init)=>{const url=String(input?.url??input);if(!(url.startsWith('/')||url.startsWith(location.origin)))return realFetch(input,init);
+ const btn=lastPress&&Date.now()-lastPress.t<1500?lastPress.b:null;inflight++;document.body.classList.add('is-busy');document.querySelector('main')?.setAttribute('aria-busy','true');btn?.classList.add('is-loading');
+ try{return await realFetch(input,init)}finally{btn?.classList.remove('is-loading');if(--inflight===0){document.body.classList.remove('is-busy');document.querySelector('main')?.removeAttribute('aria-busy')}}};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=x=>'NT$ '+Number(x||0).toLocaleString('zh-TW');
