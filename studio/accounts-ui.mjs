@@ -58,12 +58,14 @@ export function signIn(main, setStatus) {
   });
 }
 
-let users = null, lastLink = null;
+let users = null, lastLink = null, currentViewer = null;
 export function accountsView({viewer, localPreview, seesAllSetting, people}) {
+  currentViewer = viewer;
   if (localPreview) return `<section class="panel"><div class="panel-body"><p>本機預覽沒有帳戶功能。上線後每個人用自己的 Email 和密碼登入。</p></div></section>`;
   const mine = `<section class="panel"><div class="panel-title"><h2>我的帳號</h2><button class="link" id="logout">登出</button></div><div class="panel-body">
     <p>${esc(viewer.name)} · ${esc(viewer.email)} · ${ROLE[viewer.role]}</p>
-    <form id="password-form" class="form-grid"><label class="field">目前密碼<input name="current" type="password" autocomplete="current-password" required></label><label class="field">新密碼（至少 10 個字元）<input name="password" type="password" autocomplete="new-password" minlength="10" required></label><div><button class="primary" type="submit">更改密碼</button></div></form></div></section>`;
+    <form id="password-form" class="form-grid"><label class="field">目前密碼<input name="current" type="password" autocomplete="current-password" required></label><label class="field">新密碼（至少 10 個字元）<input name="password" type="password" autocomplete="new-password" minlength="10" required></label><div><button class="primary" type="submit">更改密碼</button></div></form>
+    <form id="email-form" class="form-grid"><label class="field">新的 Email<input name="email" type="email" autocomplete="username" value="${esc(viewer.email)}" required></label><label class="field">目前密碼<input name="current" type="password" autocomplete="current-password" required></label><div><button type="submit">更改 Email</button></div></form></div></section>`;
   if (viewer.role !== 'admin') return mine;
   if (!users) { authCall({action: 'list'}).then(d => { users = d.users; document.dispatchEvent(new Event('accounts-loaded')); }).catch(e => document.dispatchEvent(new CustomEvent('accounts-error', {detail: e.message}))); }
   const person = id => esc(people.find(p => p.id === id)?.name || id);
@@ -110,11 +112,12 @@ export function bindAccounts({rerender, toast, saveSeesAll}) {
     } catch (x) { toast(x.message); await refresh().catch(() => {}); }
   });
   document.addEventListener('submit', async e => {
-    if (!['invite-form', 'password-form'].includes(e.target.id)) return;
+    if (!['invite-form', 'password-form', 'email-form'].includes(e.target.id)) return;
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     try {
       if (e.target.id === 'invite-form') { const d = await authCall({action: 'invite', ...f}); lastLink = {name: d.user.name, link: d.link}; await refresh(); toast('已產生邀請連結'); }
+      else if (e.target.id === 'email-form') { const d = await authCall({action: 'email', ...f}); currentViewer.email = d.user.email; if (users) await refresh(); else rerender(); toast('Email 已改成 ' + d.user.email + '，下次請用這個 Email 登入'); }
       else { await authCall({action: 'password', ...f}); e.target.reset(); toast('密碼已更新，其他裝置需要重新登入'); }
     } catch (x) { toast(x.message); }
   });
