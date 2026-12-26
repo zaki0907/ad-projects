@@ -161,15 +161,16 @@ function yearReviewHtml(r,seen){
 <footer>${seen?'<button type="button" class="primary" data-yr="close">關閉</button>':'<button type="button" data-yr="later">稍後再看</button><button type="button" class="primary" data-yr="done">看完了</button>'}</footer>`;
 }
 function pickReviewMonth(m){const d=$('#year-review');for(const b of d.querySelectorAll('[data-yr-month]'))b.setAttribute('aria-pressed',String(b.dataset.yrMonth===String(m)));const b=d.querySelector(`[data-yr-month="${m}"]`);if(b)d.querySelector('.yr-read').innerHTML=`<span>${m} 月</span><strong>${b.getAttribute('aria-label').split('，')[1]}</strong><span>${b.getAttribute('aria-label').split('，')[2]}入帳</span>`}
-function openYearReview(year){
+function openYearReview(year,early=false){
  let d=$('#year-review');
  if(!d){document.body.insertAdjacentHTML('beforeend','<dialog id="year-review" class="yr" aria-labelledby="yr-title"></dialog>');d=$('#year-review')}
  const r=yearReview(state,year,viewer.seesAll===false?[viewer.person]:['me','a']);
- d.dataset.year=year;d.innerHTML=yearReviewHtml(r,reviewSeen()>=year);if(!d.open)d.showModal();
+ d.dataset.year=year;d.innerHTML=yearReviewHtml(r,early||reviewSeen()>=year);if(!d.open)d.showModal();
  d.querySelector('.yr-scroll').scrollTop=0;$('#yr-title').focus();
  const best=r.months.reduce((a,m)=>m.amount>a.amount?m:a,r.months[0]);pickReviewMonth(best.amount?best.month:Number(today().slice(5,7)));
 }
-function maybeYearReview(){if(!state)return;const y=reviewYear();if(location.hash==='#year-review')return openYearReview(y||Number(today().slice(0,4)));if(y&&reviewSeen()<y)openYearReview(y)}
+// #year-review opens the review on demand; before 31 December it is a preview and cannot be marked as read.
+function maybeYearReview(){if(!state)return;const y=reviewYear();if(location.hash==='#year-review')return openYearReview(y||Number(today().slice(0,4)),!y);if(y&&reviewSeen()<y)openYearReview(y)}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.yearReview)return openYearReview(Number(b.dataset.yearReview));
  if(b.dataset.yrMonth)return pickReviewMonth(b.dataset.yrMonth);
