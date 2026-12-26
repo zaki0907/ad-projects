@@ -141,3 +141,37 @@ export function validateVendors(s){
  for(const p of s.projects)if(p.vendorId!==undefined&&!s.vendors.some(v=>v.id===p.vendorId))throw Error('專案連結到不存在的廠商');
  return true;
 }
+
+// Year-end review (年度統整), shown from 31 December. Income ("實收") counts only payments actually
+// received inside the year, by received date, so a project opened in 2026 and paid in 2027 counts in 2027.
+// A project belongs to the year it was opened (projectDate). "signed" is every project opened that year
+// except those still waiting for confirmation (pending). Hours are the work scheduled on days in the year;
+// a task without any schedule counts its estimate when it is due in the year. "Not yet received" is as of 31 December.
+// `people` limits the per-person shares to the people the viewer may see; the others are reported as null.
+export const reviewYear=(date=today(),first=2026)=>{const y=Number(date.slice(0,4)),r=date>=y+'-12-31'?y:y-1;return r>=first?r:null};
+export function yearReview(state,year,people=['me','a']){
+ const y=String(year),from=y+'-01-01',to=y+'-12-31',inYear=d=>!!d&&d>=from&&d<=to,num=x=>Number(x)||0;
+ const rows=finance(state,from,to,'actual','all').rows,amount=r=>num(r.payment.amount),total=rs=>rs.reduce((n,r)=>n+amount(r),0);
+ const production=rows.filter(r=>r.type==='production'),paidIds=new Set(production.map(r=>r.project.id));
+ const received=total(rows),license=total(rows.filter(r=>r.type==='license'));
+ const months=Array.from({length:12},(_,i)=>{const m=y+'-'+String(i+1).padStart(2,'0'),rs=rows.filter(r=>r.date.startsWith(m));return {month:i+1,amount:total(rs),projects:new Set(rs.map(r=>r.project.id)).size}});
+ const paidByYearEnd=p=>(p.payments||[]).filter(x=>x.received&&x.actual&&x.actual<=to).reduce((n,x)=>n+num(x.amount),0);
+ const closedOn=p=>p.completedAt||(p.payments||[]).map(x=>x.actual).filter(Boolean).sort().pop()||'';
+ const closed=state.projects.filter(p=>p.status==='completed'&&inYear(closedOn(p)));
+ const opened=state.projects.filter(p=>inYear(projectDate(p))),signed=opened.filter(p=>p.status!=='pending');
+ const signedTotal=signed.reduce((n,p)=>n+num(p.fee),0),signedUnpaid=signed.reduce((n,p)=>n+Math.max(0,num(p.fee)-paidByYearEnd(p)),0);
+ // Money still owed on invoiced or closed projects: their unpaid instalments, or the whole fee while an invoiced project has none yet.
+ const owed=p=>(p.payments||[]).length?p.payments.filter(x=>!x.received).reduce((n,x)=>n+num(x.amount),0):p.status==='invoicing'?num(p.fee):0;
+ const billing=state.projects.filter(p=>['invoicing','completed'].includes(p.status)).reduce((n,p)=>n+owed(p),0);
+ const hours={me:0,a:0};
+ for(const p of state.projects){if(p.status==='pending')continue;for(const t of p.tasks||[]){if(!(t.owner in hours))continue;const al=t.allocations||[];if(al.length)hours[t.owner]+=al.filter(a=>inYear(a.date)).reduce((n,a)=>n+num(a.hours),0);else if(t.hours!==null&&t.hours!==undefined&&inYear(t.due))hours[t.owner]+=num(t.hours)}}
+ const inc=personIncome(rows,people),share=k=>people.includes(k)?inc[k].received:null;
+ const byVendor=new Map();
+ for(const r of production){const v=(state.vendors||[]).find(v=>v.id===r.project.vendorId),name=v?.name||String(r.project.client||'').trim()||'未填客戶',k=v?'v:'+v.id:'c:'+name,o=byVendor.get(k)||{name,amount:0,ids:new Set()};o.amount+=amount(r);o.ids.add(r.project.id);byVendor.set(k,o)}
+ const vendors=[...byVendor.values()].map(o=>({name:o.name,amount:o.amount,count:o.ids.size})).sort((a,b)=>b.amount-a.amount||a.name.localeCompare(b.name)).slice(0,5);
+ const order={invoicing:0,ongoing:1,pending:2},vendorName=p=>(state.vendors||[]).find(v=>v.id===p.vendorId)?.name||String(p.client||'').trim();
+ const carry=state.projects.filter(p=>p.status!=='completed').map(p=>({id:p.id,name:p.name,client:vendorName(p),status:p.status,fee:num(p.fee)})).sort((a,b)=>(order[a.status]??3)-(order[b.status]??3)||a.name.localeCompare(b.name));
+ return {year:Number(y),received,license,months,closed:closed.length,opened:opened.length,pendingOpened:opened.length-signed.length,signedTotal,signedUnpaid,
+  average:paidIds.size?Math.round((received-license)/paidIds.size):0,billing,hours,hoursTotal:hours.me+hours.a,
+  shares:{me:share('me'),a:share('a'),studio:people.length===2?inc.studio.received:null},unassigned:inc.unknown,vendors,carry};
+}
