@@ -88,6 +88,14 @@ export default async function handler(req, res) {
       return res.json({user: publicUser(rows[0])});
     }
 
+    if (action === 'review-seen') {
+      // Remembers, per account, the latest year-end review the person has finished reading.
+      const year = Number(body.year);
+      if (!Number.isInteger(year) || year < 2026 || year > 2100) return res.status(400).json({error: '年份不正確'});
+      const [row] = await sql`UPDATE studio_users SET review_seen=GREATEST(COALESCE(review_seen,0),${year}) WHERE id=${me.id} RETURNING review_seen`;
+      return res.json({reviewSeen: row.review_seen});
+    }
+
     // Everything below manages other accounts.
     if (me.role !== 'admin') return res.status(403).json({error: '只有管理者可以管理帳戶'});
     if (action === 'list') {
