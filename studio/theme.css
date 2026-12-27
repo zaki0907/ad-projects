@@ -218,3 +218,5 @@ dialog.yr footer{position:static;flex:none;background:#fff;border-top:2px solid 
   .yr-carry li{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px}.yr-carry .yr-amt{min-width:0}
   dialog.yr footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}dialog.yr footer button{flex:1}
 }
+/* finance dates stay usable under 全部期間; picking one switches to the date range. Dimmed until then. */
+.range-idle{opacity:.55}.range-idle:focus{opacity:1}
